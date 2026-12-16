@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SimulaCred</title>
+<meta name="claude:search" content="Simulador de vendas parceladas no crédito e no plano especial, com catálogo de produtos, carrinho, taxas editáveis e backup em TXT. Visual escuro cinza-azulado com ícone R$.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a212b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242e3a'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='28' font-weight='700' text-anchor='middle' fill='%237fb2f0'%3ER$%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a212b;--card:#242e3a;--line:#36424f;--tx:#e9eef4;--mu:#8f9daf;--az:#7fb2f0;--br:#6fe0c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:460px;margin:auto;padding:14px 16px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+h1{font-size:18px;font-weight:600;margin:0;flex:1}
+h2{font-size:14px;color:var(--mu);margin:20px 0 6px;font-weight:500}
+.destaque{background:var(--az);border-color:var(--az);color:#101820;font-weight:600;font-size:17px;padding:16px;margin-bottom:6px}
+summary{cursor:pointer;padding:13px 12px;margin-top:8px;background:var(--card);border-radius:10px;font-weight:500}
+.logo{background:var(--card);color:var(--az);font-weight:600;border-radius:9px;padding:7px 8px}
+button,input,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+input{width:100%;cursor:text;min-width:0}
+:focus-visible{outline:2px solid var(--az)}
+.valor{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--az);padding-bottom:4px}
+.valor input{border:0;background:none;padding:0;font-size:38px;font-weight:600}
+.valor span{color:var(--mu);font-size:20px}
+.acoes{display:flex;gap:8px;margin:14px 0}
+.acoes button{flex:1}
+.on{border-color:var(--br);color:var(--br)}
+.lin{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;padding:11px 10px;border-bottom:1px solid var(--line)}
+.lin b{font-size:19px;font-weight:600}
+.lin small,.mu{color:var(--mu);font-size:12px}
+.brilho{border:1px solid var(--br);border-radius:10px;margin:4px 0;box-shadow:0 0 14px #6fe0c244,inset 0 0 14px #6fe0c222}
+.brilho small{color:var(--br)}
+.link{display:block;margin:18px auto 0;background:none;border:0;color:var(--mu);font-size:13px;text-decoration:underline}
+.col{display:flex;flex-direction:column;gap:10px}
+.taxa{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin-bottom:6px}
+.prod{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prod .nome{flex:1;background:none;border:0;text-align:left;padding:0}
+.qt{width:40px;height:40px;padding:0;font-size:20px}
+.num{min-width:26px;text-align:center}
+.total{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding:12px 0;display:flex;justify-content:space-between;align-items:center}
+.aviso{font-size:12px;color:var(--mu);margin:0 0 12px}
+dialog{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(92vw,360px)}
+dialog::backdrop{background:#000a}
+textarea{width:100%;height:200px;background:var(--card);color:var(--tx)}
+@media(prefers-reduced-motion:no-preference){.brilho{animation:p 2.8s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 6px #6fe0c222}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+const PROD_TXT=`ARA;ARA 12L Base normal;3.479,00
+ARA;Kit hidráulico;330,00
+ARA;ARA 12L;3.179,00
+ARA;Base simples;300,00
+ARA;Base Gelada;1.407,00
+ARA;ARA 3L;2.019,00
+ARA;ARA 10L;2.766,00
+ARA;Squeese Alcaline Max;2.006,00
+ARA;kit refil squeese Alcaline Max;677,00
+ARA;Chuveiro Alcaline Shower;4.206,00
+ARA;Refil Shower Chuveiro;342,00
+ARA;Alcaline Shower Filter;2.106,00
+ARA;Refil Shower Filter;466,00
+ARA;Filtro 4 estágios;2.334,00
+ARA;Refil Filtro 4 estágios;457,00
+ARA;Pré Filtro;505,00
+ARA;Refil Pré-Filtro;238,00
+ARA;Kit Upgrade ARA 10L;900,00
+ARA;Kit Upgrade ARA 3L;876,00
+ARA;Refil Alcaline Max;432,00
+ARA;Refil Alcaline;241,00
+Acessorios;Bracelete Fir Ion;906,00
+Acessorios;Bracelete Fir Power;562,00
+Acessorios;Bracelete Infantil;703,00
+Acessorios;Bracelete New Fir Style;349,00
+Acessorios;Bracelete Fir Styles (Lançamento);799,00
+Acessorios;Bracelete Foleado a Ouro;1.099,00
+Acessorios;Palmilha Biohaking;699,00
+Acessorios;Palmilha Azul;622,00
+Acessorios;Palmilha Preta;378,00
+Acessorios;Band Fir ion;667,00
+Acessorios;Band Fir power;490,00
+Acessorios;Kit Band Fir disc;1.335,00
+Acessorios;Medalhão MFP;779,00
+Acessorios;Chinelo masculino;675,00
+Acessorios;Chinelo Feminino;630,00
+Acessorios;Capilar;165,00
+Acessorios;Super Mask;428,00
+Acessorios;Sleep Mask;334,00
+Acessorios;Cuecas;1.062,00
+Acessorios;Calcinha Fio;295,00
+Acessorios;Calcinha Tanga;684,00
+ARS STAR Auto;STAR Casal;8.007,00
+ARS STAR Auto;STAR Queen Size;9.608,00
+ARS STAR Auto;STAR King Size;12.171,00
+ARS STAR Auto;STAR Solteiro;5.338,00
+ARS Evo Auto;Evo Auto Casal;10.922,00
+ARS Evo Auto;Evo Auto Queen Size;13.106,00
+ARS Evo Auto;Evo Auto King Size;16.601,00
+ARS Evo Auto;Evo Auto Solteiro;7.281,00
+ARS Evo Massagem;Evo Massagem Casal;15.347,00
+ARS Evo Massagem;Evo Massagem Queen Size;17.664,00
+ARS Evo Massagem;Evo Massagem King Size;21.370,00
+ARS Evo Massagem;Evo Massagem Solteiro;10.647,00
+ARS Travesseiro;Soft Fir;602,00`;
+const KEY='simvendas1', ESP=[12,24,36,48,60,72,84,96], CRED=Array.from({length:18},(_,i)=>i+1);
+const demo=()=>({v:3,cred:{1:3.11,2:5.3852,3:6.1346,4:6.9176,5:7.6774,6:8.4599,7:9.9022,8:10.693,9:11.4828,10:12.2965,11:13.0967,12:13.9083,13:14.7185,14:15.5403,15:16.3602,16:17.1921,17:18.022,18:18.8496},
+esp:{12:.09,24:.0608,36:.0449,48:.0372,60:.0327,72:.0298,84:.0278,96:.0264},
+prods:PROD_TXT.trim().split('\n').map((l,i)=>{const a=l.split(';');return{id:'p'+i,cat:a[0],nome:a[1],valor:Math.round(parseFloat(a[2].replace(/\./g,'').replace(',','.'))*100)}}),cart:{}});
+let S=demo();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.prods)S=s}catch(e){}
+const unir=o=>{if(o.inter!=null){for(const n in o.cred)if(o.cred[n]!=null)o.cred[n]=+(o.cred[n]+o.inter).toFixed(4);delete o.inter}};
+unir(S);
+if(S.v!=3){const d=demo();S.cred=d.cred;S.esp=d.esp;S.prods=d.prods;S.cart={};S.v=3}
+if(S.prods.some(p=>p.nome.includes('(exemplo)'))){S.prods=demo().prods;S.cart={}}
+const abertas=new Set();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let valor=0,especial=false,txesp=false,todas=false,navegou=false;
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const br=c=>(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const dec=v=>v==null?'':String(v).replace('.',',');
+const num=t=>{t=String(t).trim().replace('%','');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return t&&isFinite(n)&&n>=0?n:null};
+const totalCart=()=>S.prods.reduce((a,p)=>a+p.valor*(S.cart[p.id]||0),0);
+
+const topo=(t,home)=>`<header>${home?'<span class="logo">R$</span>':'<button data-a="voltar" aria-label="Voltar">←</button>'}<h1>${t}</h1>${home?'<button data-a="menu" aria-label="Menu">☰</button>':''}</header>`;
+
+function linhas(){
+ const ns=especial?ESP:(todas?CRED:CRED.slice(0,12));
+ $('#lista').innerHTML=ns.map(n=>{
+  let parc=null,tot=null,livre=!especial&&txesp&&n<=3;
+  if(especial){const k=S.esp[n];if(k!=null){parc=Math.round(valor*k);tot=parc*n}}
+  else{const r=livre?0:S.cred[n];if(r!=null){tot=Math.round(valor*(1+r/100));parc=Math.round(tot/n)}}
+  return `<div class="lin${livre?' brilho':''}"><span>${n}x</span><b>${parc==null?'—':'R$ '+br(parc)}</b><small>${parc==null?'sem taxa cadastrada':(livre?'sem taxas<br>':'')+'total R$ '+br(tot)}</small></div>`}).join('');
+}
+
+function home(){
+ app.innerHTML=topo('Simulação',1)+(S.prods.some(p=>p.nome.includes('(exemplo)'))?'<p class="aviso">Os produtos são de exemplo. Importe seu backup ou edite no menu.</p>':'')+
+ `<label class="mu" for="v">Valor da venda</label><div class="valor"><span>R$</span><input id="v" type="tel" inputmode="numeric" value="${br(valor)}"></div>
+ <div class="acoes"><button data-a="modo">${especial?'Voltar ao Crédito':'Plano Especial'}</button>${especial?'':`<button data-a="tx" class="${txesp?'on':''}" aria-pressed="${txesp}">✦ TX Especial</button>`}</div>
+ <h2>${especial?'Plano Especial':'Cartão de crédito'}</h2><div id="lista"></div>
+ ${especial||todas?'':'<button class="link" data-a="todas">Ver todas as parcelas</button>'}`;
+ $('#v').oninput=e=>{valor=Number(e.target.value.replace(/\D/g,'').slice(0,11));e.target.value=br(valor);linhas()};
+ linhas();
+}
+
+function taxas(esp){
+ const campo=(k,l,v)=>`<label class="taxa"><span>${l}</span><input inputmode="decimal" data-k="${k}" value="${dec(v)}"></label>`;
+ app.innerHTML=topo(esp?'Taxa Plano Especial':'Taxa Crédito')+`<p class="aviso">${esp?'Coeficiente: valor da venda × coeficiente = valor de cada parcela.':'Acréscimo em % sobre o valor da venda, um para cada número de parcelas (aceita 4 casas, ex.: 5,3852).'}</p>`+
+ (esp?ESP.map(n=>campo(n,n+'x',S.esp[n])).join(''):CRED.map(n=>campo(n,n+'x',S.cred[n])).join(''));
+ app.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{const k=i.dataset.k,v=num(i.value);(esp?S.esp:S.cred)[k]=v;S.demo=false;save()});
+}
+
+function produtos(){
+ const cats=[...new Set(S.prods.map(p=>p.cat))];
+ app.innerHTML=topo('Produtos')+'<button data-a="novo">Novo produto</button> <button data-a="limpar">Limpar carrinho</button>'+
+ (cats.length?'':'<p class="mu">Nenhum produto. Cadastre um ou importe um backup.</p>')+
+ cats.map(c=>{const q=S.prods.filter(p=>p.cat==c).reduce((a,p)=>a+(S.cart[p.id]||0),0);return `<details data-c="${esc(c)}"${abertas.has(c)?' open':''}><summary>${esc(c)}${q?` <small class="mu">${q} no carrinho</small>`:''}</summary>`+S.prods.filter(p=>p.cat==c).map(p=>`<div class="prod"><button class="nome" data-a="editar" data-id="${p.id}">${esc(p.nome)}<br><small class="mu">R$ ${br(p.valor)} · editar</small></button><button class="qt" data-a="menos" data-id="${p.id}" aria-label="Diminuir">−</button><span class="num">${S.cart[p.id]||0}</span><button class="qt" data-a="mais" data-id="${p.id}" aria-label="Adicionar">+</button></div>`).join('')+'</details>'}).join('')+
+ `<div class="total"><span>Carrinho <b>R$ ${br(totalCart())}</b></span><button data-a="voltar">Voltar</button></div>`;
+ app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>d.open?abertas.add(d.dataset.c):abertas.delete(d.dataset.c));
+}
+
+function editar(id){
+ const p=S.prods.find(x=>x.id==id)||{cat:'',nome:'',valor:0};
+ dlg.innerHTML=`<div class="col"><input id="pn" placeholder="Nome" value="${esc(p.nome)}"><input id="pc" placeholder="Categoria" value="${esc(p.cat)}"><input id="pv" inputmode="decimal" placeholder="Valor (ex.: 99,90)" value="${p.valor?br(p.valor):''}"><span class="mu" id="erro"></span><button id="ok">Salvar produto</button>${id?'<button id="del">Excluir produto</button>':''}<button data-a="fechar">Cancelar</button></div>`;
+ dlg.showModal();
+ $('#ok').onclick=()=>{const nome=$('#pn').value.trim(),v=num($('#pv').value);if(!nome||v==null){$('#erro').textContent='Preencha o nome e um valor válido.';return}
+  const novo={id:id||'p'+Date.now(),nome,cat:$('#pc').value.trim()||'Geral',valor:Math.round(v*100)};
+  id?Object.assign(p,novo):S.prods.push(novo);abertas.add(novo.cat);fim()};
+ if(id){let c=0;$('#del').onclick=e=>{if(!c++){e.target.textContent='Toque de novo para excluir';return}S.prods=S.prods.filter(x=>x.id!=id);delete S.cart[id];fim()}}
+}
+const fim=()=>{valor=totalCart();save();dlg.close();produtos()};
+
+function menu(){
+ dlg.innerHTML=`<div class="col"><button data-a="ir" data-id="produtos" class="destaque">🛒 Produtos</button><button data-a="ir" data-id="credito">Taxa crédito</button><button data-a="ir" data-id="especial">Taxa Pl especial</button><span class="mu">Backup</span><label class="file">Importar arquivo TXT<input id="arq" type="file" accept=".txt,text/plain" hidden></label><button data-a="exportar">Exportar backup</button><span class="mu" id="msg"></span><button data-a="fechar">Fechar</button></div>`;
+ dlg.showModal();
+ $('#arq').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{importar(await f.text());dlg.close();render()}catch(x){$('#msg').textContent=x.message}e.target.value=''};
+}
+
+function importar(t){
+ let sec='',novo={},achou=0;
+ for(let l of t.replace(/^\uFEFF/,'').split(/\r?\n/)){
+  l=l.trim();if(!l)continue;
+  if(l[0]=='['){sec=l.toUpperCase();if(sec=='[TAXAS_CREDITO]'){novo.cred={};novo.inter=0}if(sec=='[TAXAS_ESPECIAL]')novo.esp={};if(sec=='[PRODUTOS]')novo.prods=[];continue}
+  if(sec=='[PRODUTOS]'){const a=l.split(';');const v=num(a[2]||'');if(a[1]&&v!=null){novo.prods.push({id:'p'+achou++,cat:a[0].trim()||'Geral',nome:a[1].trim(),valor:Math.round(v*100)})}continue}
+  const [k,r]=l.split('='),v=num(r||''),key=k.trim().replace(/x$/i,'');if(v==null)continue;
+  if(sec=='[TAXAS_CREDITO]'){key=='intermediacao'?novo.inter=v:novo.cred[key]=v;achou++}
+  if(sec=='[TAXAS_ESPECIAL]'){novo.esp[key]=v;achou++}
+ }
+ if(!achou)throw Error('Arquivo não reconhecido. Use o formato do backup exportado.');
+ unir(novo);Object.assign(S,novo,{demo:false});if(novo.prods){S.cart={};valor=0}save();
+}
+
+async function exportar(){
+ const t=['[TAXAS_CREDITO]',...CRED.filter(n=>S.cred[n]!=null).map(n=>n+'='+dec(S.cred[n])),'','[TAXAS_ESPECIAL]',...ESP.filter(n=>S.esp[n]!=null).map(n=>n+'='+dec(S.esp[n])),'','[PRODUTOS]','Categoria;Nome;Valor',...S.prods.map(p=>[p.cat.replace(/;/g,','),p.nome.replace(/;/g,','),br(p.valor)].join(';'))].join('\n');
+ const copia=()=>{dlg.innerHTML='<p class="mu">Copie o texto e salve como backup.txt</p><textarea readonly></textarea><button data-a="fechar">Fechar</button>';dlg.querySelector('textarea').value=t};
+ const C=window.Capacitor;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()){try{const r=await C.Plugins.Filesystem.writeFile({path:'backup_simulacred.txt',data:t,directory:'CACHE',encoding:'utf8'});await C.Plugins.Share.share({title:'Backup SimulaCred',url:r.uri})}catch(e){copia()}return}
+ if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(!d)return copia();await d.save({filename:'backup_simulador.txt',data:t})}catch(e){copia()}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='backup_simulador.txt';a.click();
+}
+
+function render(){
+ const h=location.hash.slice(1);
+ h=='credito'?taxas(false):h=='especial'?taxas(true):h=='produtos'?produtos():home();
+ window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const {a,id}=b.dataset;
+ if(a=='menu')menu();
+ if(a=='fechar')dlg.close();
+ if(a=='ir'){dlg.close();navegou=true;location.hash=id}
+ if(a=='voltar'){if(navegou){navegou=false;history.back()}else location.hash=''}
+ if(a=='modo'){especial=!especial;home()}
+ if(a=='tx'){txesp=!txesp;home()}
+ if(a=='todas'){todas=true;home()}
+ if(a=='novo')editar();
+ if(a=='editar')editar(id);
+ if(a=='exportar')exportar();
+ if(a=='mais'||a=='menos'||a=='limpar'){
+  if(a=='limpar')S.cart={};else S.cart[id]=Math.max(0,(S.cart[id]||0)+(a=='mais'?1:-1));
+  valor=totalCart();save();const y=scrollY;produtos();scrollTo(0,y);
+ }
+});
+addEventListener('hashchange',render);
+valor=totalCart();render();
+</script>
+</body>
+</html>
