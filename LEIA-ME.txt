@@ -1,0 +1,11 @@
+SimulaCred - como gerar o APK (celular ou computador, sem instalar nada)
+
+1. Crie uma conta gratuita em github.com e um repositorio novo (ex.: simulacred).
+2. Envie TODO o conteudo desta pasta (inclusive a pasta oculta .github) para o repositorio.
+   Dica: no site do GitHub, "Add file > Upload files" e arraste os arquivos.
+3. Abra a aba "Actions" > "Gerar APK SimulaCred" > "Run workflow".
+4. Em cerca de 5 a 8 minutos, abra a execucao concluida e baixe "SimulaCred-apk" no fim da pagina.
+5. Descompacte o zip, copie SimulaCred.apk para o Android e instale
+   (permita "instalar apps desconhecidos" quando o Android pedir).
+
+Para mudar o app depois, edite www/index.html e envie de novo: o APK e gerado outra vez.
